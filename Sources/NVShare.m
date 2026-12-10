@@ -18,10 +18,10 @@ static NVShare *sShare;
     NVShare *s = [[NVShare alloc] init];
     s.itemID = itemID; s.title = title;
     sShare = s;
-    UIActionSheet *sheet = [[UIActionSheet alloc] initWithTitle:@"Link available for" delegate:s cancelButtonTitle:nil
+    UIActionSheet *sheet = [[UIActionSheet alloc] initWithTitle:NSLocalizedString(@"Link available for", nil) delegate:s cancelButtonTitle:nil
                                          destructiveButtonTitle:nil otherButtonTitles:nil];
-    for (NSString *t in @[@"1 hour", @"1 day", @"7 days", @"30 days", @"No expiration"]) [sheet addButtonWithTitle:t];
-    sheet.cancelButtonIndex = [sheet addButtonWithTitle:@"Cancel"];
+    for (NSString *t in @[NSLocalizedString(@"1 hour", nil), NSLocalizedString(@"1 day", nil), NSLocalizedString(@"7 days", nil), NSLocalizedString(@"30 days", nil), NSLocalizedString(@"No expiration", nil)]) [sheet addButtonWithTitle:t];
+    sheet.cancelButtonIndex = [sheet addButtonWithTitle:NSLocalizedString(@"Cancel", nil)];
     [sheet showInView:NVTopViewController().view];
 }
 
@@ -35,8 +35,8 @@ static NVShare *sShare;
     [[NVClient shared] request:@"createShare" params:p completion:^(NSDictionary *r, NSError *e) {
         NSString *url = e ? nil : [([NVArray(r[@"shares"][@"share"]) count] ? NVArray(r[@"shares"][@"share"])[0][@"url"] : nil) description];
         if (!url.length) {
-            NSString *m = e ? e.localizedDescription : @"The server did not return a link. Is sharing enabled in Navidrome?";
-            [[[UIAlertView alloc] initWithTitle:@"Couldn\u2019t create link" message:m delegate:nil cancelButtonTitle:@"OK" otherButtonTitles:nil] show];
+            NSString *m = e ? e.localizedDescription : NSLocalizedString(@"The server did not return a link. Is sharing enabled in Navidrome?", nil);
+            [[[UIAlertView alloc] initWithTitle:NSLocalizedString(@"Couldn\u2019t create link", nil) message:m delegate:nil cancelButtonTitle:@"OK" otherButtonTitles:nil] show];
             sShare = nil;
             return;
         }

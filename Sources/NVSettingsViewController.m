@@ -16,7 +16,7 @@ enum { SecServer, SecTest, SecMode, SecStreaming, SecDownloads, SecStorage, SecC
 
 - (id)init {
     self = [super initWithStyle:UITableViewStyleGrouped];
-    if (self) { self.title = @"Settings"; }
+    if (self) { self.title = NSLocalizedString(@"Settings", nil); }
     return self;
 }
 
@@ -43,11 +43,11 @@ enum { SecServer, SecTest, SecMode, SecStreaming, SecDownloads, SecStorage, SecC
 
 - (NSString *)tableView:(UITableView *)tv titleForHeaderInSection:(NSInteger)s {
     switch (s) {
-        case SecServer: return @"Navidrome Server";
-        case SecMode: return @"Connection";
-        case SecStreaming: return @"Streaming & Lyrics";
-        case SecDownloads: return @"Downloads";
-        case SecStorage: return @"Storage";
+        case SecServer: return NSLocalizedString(@"Navidrome Server", nil);
+        case SecMode: return NSLocalizedString(@"Connection", nil);
+        case SecStreaming: return NSLocalizedString(@"Streaming & Lyrics", nil);
+        case SecDownloads: return NSLocalizedString(@"Downloads", nil);
+        case SecStorage: return NSLocalizedString(@"Storage", nil);
         default: return nil;
     }
 }
@@ -57,12 +57,12 @@ enum { SecServer, SecTest, SecMode, SecStreaming, SecDownloads, SecStorage, SecC
         case SecTest: return self.status;
         case SecMode: {
             NVOffline *o = [NVOffline shared];
-            if (o.manualOffline) return @"Offline mode is on: only downloaded music is shown and nothing is loaded from the server.";
-            if (!o.networkReachable) return @"No network connection: only downloaded music is shown.";
-            return @"Offline mode shows only downloaded music everywhere and saves data.";
+            if (o.manualOffline) return NSLocalizedString(@"Offline mode is on: only downloaded music is shown and nothing is loaded from the server.", nil);
+            if (!o.networkReachable) return NSLocalizedString(@"No network connection: only downloaded music is shown.", nil);
+            return NSLocalizedString(@"Offline mode shows only downloaded music everywhere and saves data.", nil);
         }
-        case SecStreaming: return @"Formats iOS 6 can\u2019t play (FLAC, Opus, OGG\u2026) are converted to MP3 by the server. Lyrics come from Navidrome (tags / .lrc) or from the web.";
-        case SecDownloads: return @"More simultaneous downloads are faster but need more bandwidth.";
+        case SecStreaming: return NSLocalizedString(@"Formats iOS 6 can\u2019t play (FLAC, Opus, OGG\u2026) are converted to MP3 by the server. Lyrics come from Navidrome (tags / .lrc) or from the web.", nil);
+        case SecDownloads: return NSLocalizedString(@"More simultaneous downloads are faster but need more bandwidth.", nil);
         default: return nil;
     }
 }
@@ -72,7 +72,7 @@ enum { SecServer, SecTest, SecMode, SecStreaming, SecDownloads, SecStorage, SecC
         case 1: return @"Navidrome";
         case 2: return @"LRCLIB";
         case 3: return @"lyrics.ovh";
-        default: return @"Automatic";
+        default: return NSLocalizedString(@"Automatic", nil);
     }
 }
 
@@ -82,7 +82,7 @@ enum { SecServer, SecTest, SecMode, SecStreaming, SecDownloads, SecStorage, SecC
 
     switch (ip.section) {
         case SecServer: {
-            NSArray *labels = @[@"URL", @"User", @"Password"];
+            NSArray *labels = @[@"URL", NSLocalizedString(@"User", nil), NSLocalizedString(@"Password", nil)];
             cell.textLabel.text = labels[ip.row];
             cell.textLabel.font = [UIFont boldSystemFontOfSize:15];
             UITextField *f = [[UITextField alloc] initWithFrame:CGRectMake(100, 12, 190, 22)];
@@ -101,13 +101,13 @@ enum { SecServer, SecTest, SecMode, SecStreaming, SecDownloads, SecStorage, SecC
             break;
         }
         case SecTest:
-            cell.textLabel.text = @"Test Connection";
+            cell.textLabel.text = NSLocalizedString(@"Test Connection", nil);
             cell.textLabel.textAlignment = NSTextAlignmentCenter;
             cell.textLabel.font = [UIFont boldSystemFontOfSize:17];
             cell.textLabel.textColor = [UIColor colorWithRed:.22 green:.33 blue:.53 alpha:1];
             break;
         case SecMode: {
-            cell.textLabel.text = @"Offline Mode";
+            cell.textLabel.text = NSLocalizedString(@"Offline Mode", nil);
             UISwitch *sw = [[UISwitch alloc] init];
             sw.on = [NVOffline shared].manualOffline;
             [sw addTarget:self action:@selector(offlineSwitched:) forControlEvents:UIControlEventValueChanged];
@@ -117,7 +117,7 @@ enum { SecServer, SecTest, SecMode, SecStreaming, SecDownloads, SecStorage, SecC
         }
         case SecStreaming:
             if (ip.row == 0) {
-                cell.textLabel.text = @"MP3 bitrate";
+                cell.textLabel.text = NSLocalizedString(@"MP3 bitrate", nil);
                 UISegmentedControl *seg = [[UISegmentedControl alloc] initWithItems:@[@"128", @"192", @"256", @"320"]];
                 seg.segmentedControlStyle = UISegmentedControlStyleBar;
                 seg.frame = CGRectMake(0, 0, 180, 30);
@@ -127,13 +127,13 @@ enum { SecServer, SecTest, SecMode, SecStreaming, SecDownloads, SecStorage, SecC
                 cell.accessoryView = seg;
                 cell.selectionStyle = UITableViewCellSelectionStyleNone;
             } else {
-                cell.textLabel.text = @"Lyrics source";
+                cell.textLabel.text = NSLocalizedString(@"Lyrics source", nil);
                 cell.detailTextLabel.text = [self lyricsSourceName];
                 cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
             }
             break;
         case SecDownloads: {
-            cell.textLabel.text = @"At the same time";
+            cell.textLabel.text = NSLocalizedString(@"At the same time", nil);
             UISegmentedControl *seg = [[UISegmentedControl alloc] initWithItems:@[@"1", @"2", @"3"]];
             seg.segmentedControlStyle = UISegmentedControlStyleBar;
             seg.frame = CGRectMake(0, 0, 130, 30);
@@ -146,10 +146,10 @@ enum { SecServer, SecTest, SecMode, SecStreaming, SecDownloads, SecStorage, SecC
         default:
             if (ip.row == 0) {
                 NVDownloadManager *dm = [NVDownloadManager shared];
-                cell.textLabel.text = [NSString stringWithFormat:@"%d songs \u00B7 %@", (int)[dm downloadedSongs].count, [NVTheme sizeString:[dm totalBytes]]];
+                cell.textLabel.text = [NSString stringWithFormat:NSLocalizedString(@"%d songs \u00B7 %@", nil), (int)[dm downloadedSongs].count, [NVTheme sizeString:[dm totalBytes]]];
                 cell.selectionStyle = UITableViewCellSelectionStyleNone;
             } else {
-                cell.textLabel.text = @"Delete All Downloads";
+                cell.textLabel.text = NSLocalizedString(@"Delete All Downloads", nil);
                 cell.textLabel.textAlignment = NSTextAlignmentCenter;
                 cell.textLabel.textColor = [UIColor colorWithRed:.75 green:.1 blue:.08 alpha:1];
                 cell.textLabel.font = [UIFont boldSystemFontOfSize:17];
@@ -163,15 +163,15 @@ enum { SecServer, SecTest, SecMode, SecStreaming, SecDownloads, SecStorage, SecC
     [tv deselectRowAtIndexPath:ip animated:YES];
     if (ip.section == SecTest) [self testConnection];
     if (ip.section == SecStreaming && ip.row == 1) {
-        UIActionSheet *sheet = [[UIActionSheet alloc] initWithTitle:@"Lyrics source" delegate:self cancelButtonTitle:nil destructiveButtonTitle:nil otherButtonTitles:nil];
+        UIActionSheet *sheet = [[UIActionSheet alloc] initWithTitle:NSLocalizedString(@"Lyrics source", nil) delegate:self cancelButtonTitle:nil destructiveButtonTitle:nil otherButtonTitles:nil];
         sheet.tag = 2;
-        for (NSString *t in @[@"Automatic (Navidrome, then web)", @"Navidrome (tags / .lrc)", @"LRCLIB (web)", @"lyrics.ovh (web)"]) [sheet addButtonWithTitle:t];
-        sheet.cancelButtonIndex = [sheet addButtonWithTitle:@"Cancel"];
+        for (NSString *t in @[NSLocalizedString(@"Automatic (Navidrome, then web)", nil), NSLocalizedString(@"Navidrome (tags / .lrc)", nil), @"LRCLIB (web)", @"lyrics.ovh (web)"]) [sheet addButtonWithTitle:t];
+        sheet.cancelButtonIndex = [sheet addButtonWithTitle:NSLocalizedString(@"Cancel", nil)];
         [sheet showInView:self.view.window];
     }
     if (ip.section == SecStorage && ip.row == 1) {
-        UIActionSheet *sheet = [[UIActionSheet alloc] initWithTitle:@"Remove all downloaded music from this device?" delegate:self
-                                                  cancelButtonTitle:@"Cancel" destructiveButtonTitle:@"Delete All" otherButtonTitles:nil];
+        UIActionSheet *sheet = [[UIActionSheet alloc] initWithTitle:NSLocalizedString(@"Remove all downloaded music from this device?", nil) delegate:self
+                                                  cancelButtonTitle:NSLocalizedString(@"Cancel", nil) destructiveButtonTitle:NSLocalizedString(@"Delete All", nil) otherButtonTitles:nil];
         sheet.tag = 1;
         [sheet showInView:self.view.window];
     }
@@ -202,10 +202,10 @@ enum { SecServer, SecTest, SecMode, SecStreaming, SecDownloads, SecStorage, SecC
 - (void)testConnection {
     NVLog(@"test connection tapped");
     [self.view endEditing:YES];
-    self.status = @"Connecting\u2026";
+    self.status = NSLocalizedString(@"Connecting\u2026", nil);
     [self.tableView reloadSections:[NSIndexSet indexSetWithIndex:SecTest] withRowAnimation:UITableViewRowAnimationNone];
     [[NVClient shared] ping:^(NSError *e) {
-        self.status = e ? [@"Failed: " stringByAppendingString:e.localizedDescription] : @"Connected \u2014 server is reachable and login works.";
+        self.status = e ? [NSLocalizedString(@"Failed: ", nil) stringByAppendingString:e.localizedDescription] : NSLocalizedString(@"Connected \u2014 server is reachable and login works.", nil);
         [self.tableView reloadSections:[NSIndexSet indexSetWithIndex:SecTest] withRowAnimation:UITableViewRowAnimationNone];
     }];
 }

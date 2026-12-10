@@ -15,14 +15,14 @@
 
 - (id)init {
     self = [super initWithStyle:UITableViewStylePlain];
-    if (self) { self.title = @"Favorites"; }
+    if (self) { self.title = NSLocalizedString(@"Favorites", nil); }
     return self;
 }
 
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.tableView.rowHeight = 52;
-    _seg = [[UISegmentedControl alloc] initWithItems:@[@"Songs", @"Albums", @"Artists"]];
+    _seg = [[UISegmentedControl alloc] initWithItems:@[NSLocalizedString(@"Songs", nil), @"Albums", NSLocalizedString(@"Artists", nil)]];
     _seg.segmentedControlStyle = UISegmentedControlStyleBar;
     _seg.frame = CGRectMake(0, 0, 230, 30);
     _seg.selectedSegmentIndex = 0;
@@ -84,7 +84,7 @@
 
 - (UITableViewCell *)tableView:(UITableView *)tv cellForRowAtIndexPath:(NSIndexPath *)ip {
     NSArray *items = [self items];
-    if (!items.count) return [NVCells messageCellForTableView:tv text:@"No favorites yet.\nOpen the cover in Now Playing and tap the star,\nor use a song's detail button."];
+    if (!items.count) return [NVCells messageCellForTableView:tv text:NSLocalizedString(@"No favorites yet.\nOpen the cover in Now Playing and tap the star,\nor use a song's detail button.", nil)];
     if ([self off] && ip.row == 0) return [NVCells shuffleCellForTableView:tv count:items.count];
     NVItemType t = _seg.selectedSegmentIndex == 0 ? NVItemSong : (_seg.selectedSegmentIndex == 1 ? NVItemAlbum : NVItemArtist);
     return [NVCells cellForTableView:tv item:items[ip.row - [self off]] type:t];
@@ -119,7 +119,7 @@
     return _seg.selectedSegmentIndex == 0 ? ip.row >= 1 : YES;
 }
 
-- (NSString *)tableView:(UITableView *)tv titleForDeleteConfirmationButtonForRowAtIndexPath:(NSIndexPath *)ip { return @"Unfavorite"; }
+- (NSString *)tableView:(UITableView *)tv titleForDeleteConfirmationButtonForRowAtIndexPath:(NSIndexPath *)ip { return NSLocalizedString(@"Unfavorite", nil); }
 
 - (void)tableView:(UITableView *)tv commitEditingStyle:(UITableViewCellEditingStyle)st forRowAtIndexPath:(NSIndexPath *)ip {
     if (st != UITableViewCellEditingStyleDelete) return;

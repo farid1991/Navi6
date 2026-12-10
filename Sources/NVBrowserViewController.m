@@ -75,10 +75,10 @@ static void NVSectionize(NSMutableArray *items, NSString *key, NSArray **outTitl
     if (self) {
         _isRoot = YES; _kind = kind;
         switch (kind) {
-            case NVBrowseArtists: self.title = @"Artists"; break;
+            case NVBrowseArtists: self.title = NSLocalizedString(@"Artists", nil); break;
             case NVBrowseAlbums:  self.title = @"Albums"; break;
-            case NVBrowseSongs:   self.title = @"Songs"; break;
-            case NVBrowseGenres:  self.title = @"Genres"; break;
+            case NVBrowseSongs:   self.title = NSLocalizedString(@"Songs", nil); break;
+            case NVBrowseGenres:  self.title = NSLocalizedString(@"Genres", nil); break;
             default:              self.title = @"Playlists"; break;
         }
     }
@@ -106,7 +106,7 @@ static void NVSectionize(NSMutableArray *items, NSString *key, NSArray **outTitl
     if (self.isRoot && self.kind != NVBrowseGenres) {
         UISearchBar *sb = [[UISearchBar alloc] initWithFrame:CGRectMake(0, 0, MAX(320, self.tableView.bounds.size.width), 44)];
         sb.delegate = self;
-        sb.placeholder = @"Search";
+        sb.placeholder = NSLocalizedString(@"Search", nil);
         self.tableView.tableHeaderView = sb;
         self.tableView.contentOffset = CGPointMake(0, 44);
     }
@@ -147,7 +147,7 @@ static void NVSectionize(NSMutableArray *items, NSString *key, NSArray **outTitl
 - (void)loadOfflineData {
     self.generation++; self.loading = NO; self.hasMore = NO; self.statusText = nil;
     [self.refreshControl endRefreshing];
-    NSString *empty = @"Nothing downloaded here.\nTurn off offline mode to see everything.";
+    NSString *empty = NSLocalizedString(@"Nothing downloaded here.\nTurn off offline mode to see everything.", nil);
     switch (self.kind) {
         case NVBrowseSongs:
             self.rows = [[NVLocalLibrary songs] mutableCopy];
@@ -193,7 +193,7 @@ static void NVSectionize(NSMutableArray *items, NSString *key, NSArray **outTitl
     self.silentLoad = NO;
     if ([self offline]) { if (offset == 0) [self loadOfflineData]; return; }
     if (![NVSettings shared].isConfigured) {
-        self.statusText = @"Set up your server:\nMore \u203A Settings";
+        self.statusText = NSLocalizedString(@"Set up your server:\nMore \u203A Settings", nil);
         [self.refreshControl endRefreshing];
         [self.tableView reloadData];
         return;
@@ -223,7 +223,7 @@ static void NVSectionize(NSMutableArray *items, NSString *key, NSArray **outTitl
         if (err) {
             if (silent) return;
             if (offset == 0) { self.rows = nil; self.sectionRows = nil; self.sectionTitles = nil; }
-            self.statusText = [err.localizedDescription stringByAppendingString:@"\nPull down to retry, or go offline to see your downloads."];
+            self.statusText = [err.localizedDescription stringByAppendingString:NSLocalizedString(@"\nPull down to retry, or go offline to see your downloads.", nil)];
             [self.tableView reloadData];
             return;
         }
@@ -249,7 +249,7 @@ static void NVSectionize(NSMutableArray *items, NSString *key, NSArray **outTitl
             case NVBrowseSongs:
                 list = NVArray(r[@"searchResult3"][@"song"]);
                 self.hasMore = list.count >= PAGE;
-                if (offset == 0 && !list.count) self.statusText = @"The server returned no songs.\n(It may not support an empty search3 query.)";
+                if (offset == 0 && !list.count) self.statusText = NSLocalizedString(@"The server returned no songs.\n(It may not support an empty search3 query.)", nil);
                 break;
             case NVBrowsePlaylists:
                 list = NVArray(r[@"playlists"][@"playlist"]);
@@ -359,14 +359,14 @@ static void NVSectionize(NSMutableArray *items, NSString *key, NSArray **outTitl
 
     NSString *sub, *meta;
     if (artistKind) {
-        sub = @"Artist";
-        meta = [NSString stringWithFormat:@"%d album%@", (int)self.rows.count, self.rows.count == 1 ? @"" : @"s"];
+        sub = NSLocalizedString(@"Artist", nil);
+        meta = NVCount(self.rows.count, @"%d album", @"%d albums");
     } else {
         NSTimeInterval total = 0;
         for (NSDictionary *s in self.rows) total += [s[@"duration"] doubleValue];
         NSInteger mins = (NSInteger)round(total / 60);
         sub = (self.kind == NVBrowseAlbumSongs && self.rows.count) ? NVStr(self.rows[0][@"artist"]) : @"Playlist";
-        meta = [NSString stringWithFormat:@"%d song%@, %d minute%@", (int)self.rows.count, self.rows.count == 1 ? @"" : @"s", (int)mins, mins == 1 ? @"" : @"s"];
+        meta = [NSString stringWithFormat:@"%@, %@", NVCount(self.rows.count, @"%d song", @"%d songs"), NVCount(mins, @"%d minute", @"%d minutes")];
     }
     CGRect f[3] = { CGRectMake(104, 12, 150, 40), CGRectMake(104, 54, 150, 17), CGRectMake(104, 72, 150, 16) };
     UILabel *t = [[UILabel alloc] initWithFrame:f[0]];
@@ -431,11 +431,11 @@ static void NVSectionize(NSMutableArray *items, NSString *key, NSArray **outTitl
 - (void)updateDownloadButton {
     if (![self isSongKind] && self.kind != NVBrowseArtistAlbums) return;
     if (!self.downloadItem) {
-        self.downloadItem = [[UIBarButtonItem alloc] initWithTitle:@"Download" style:UIBarButtonItemStyleBordered
+        self.downloadItem = [[UIBarButtonItem alloc] initWithTitle:NSLocalizedString(@"Download", nil) style:UIBarButtonItemStyleBordered
                                                             target:self action:@selector(downloadAll)];
     }
     if (self.kind == NVBrowseArtistAlbums) {
-        self.downloadItem.title = self.artistQueuing ? @"Queuing\u2026" : (self.artistQueued ? @"Queued" : @"Download");
+        self.downloadItem.title = self.artistQueuing ? NSLocalizedString(@"Queuing\u2026", nil) : (self.artistQueued ? NSLocalizedString(@"Queued", nil) : NSLocalizedString(@"Download", nil));
         self.downloadItem.enabled = !self.artistQueuing && !self.artistQueued && self.rows.count > 0;
         return;
     }
@@ -445,7 +445,7 @@ static void NVSectionize(NSMutableArray *items, NSString *key, NSArray **outTitl
         if (![dm isDownloaded:s[@"id"]]) all = NO;
         if ([dm isPending:s[@"id"]]) queued = YES;
     }
-    self.downloadItem.title = all ? @"Downloaded" : (queued ? @"Queued" : @"Download");
+    self.downloadItem.title = all ? NSLocalizedString(@"Downloaded", nil) : (queued ? NSLocalizedString(@"Queued", nil) : NSLocalizedString(@"Download", nil));
     self.downloadItem.enabled = !all && !queued && self.rows.count > 0;
 }
 
@@ -529,7 +529,7 @@ static void NVSectionize(NSMutableArray *items, NSString *key, NSArray **outTitl
 
 - (UITableViewCell *)tableView:(UITableView *)tv cellForRowAtIndexPath:(NSIndexPath *)ip {
     if ([self isEmptyState]) {
-        return [NVCells messageCellForTableView:tv text:self.statusText ?: (self.loading ? @"Loading\u2026" : @"Nothing here yet.")];
+        return [NVCells messageCellForTableView:tv text:self.statusText ?: (self.loading ? NSLocalizedString(@"Loading\u2026", nil) : NSLocalizedString(@"Nothing here yet.", nil))];
     }
     if ((self.kind == NVBrowseSongs && ip.section == 0) || ([self off] && ip.row == 0))
         return [NVCells shuffleCellForTableView:tv count:self.rows.count];
@@ -601,8 +601,8 @@ static void NVSectionize(NSMutableArray *items, NSString *key, NSArray **outTitl
     if (self.kind == NVBrowsePlaylists) {
         self.pendingDeletePath = ip;
         NSString *name = NVStr(self.rows[ip.row][@"name"]);
-        UIActionSheet *sheet = [[UIActionSheet alloc] initWithTitle:[NSString stringWithFormat:@"Delete \u201C%@\u201D?", name] delegate:self
-                                                  cancelButtonTitle:@"Cancel" destructiveButtonTitle:@"Delete Playlist" otherButtonTitles:nil];
+        UIActionSheet *sheet = [[UIActionSheet alloc] initWithTitle:[NSString stringWithFormat:NSLocalizedString(@"Delete \u201C%@\u201D?", nil), name] delegate:self
+                                                  cancelButtonTitle:NSLocalizedString(@"Cancel", nil) destructiveButtonTitle:NSLocalizedString(@"Delete Playlist", nil) otherButtonTitles:nil];
         [sheet showInView:self.view.window];
     } else if (self.kind == NVBrowsePlaylistSongs) {
         NSInteger idx = ip.row - 1;

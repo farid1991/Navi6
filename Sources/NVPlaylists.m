@@ -21,7 +21,7 @@ static NVPlaylistPrompt *sPrompt;
     NSMutableDictionary *p = [NSMutableDictionary dictionaryWithObject:name forKey:@"name"];
     if (self.songIDs.count) p[@"songId"] = self.songIDs;
     [[NVClient shared] request:@"createPlaylist" params:p completion:^(NSDictionary *r, NSError *e) {
-        if (e) NVAlertError(@"Couldn\u2019t create playlist", e);
+        if (e) NVAlertError(NSLocalizedString(@"Couldn\u2019t create playlist", nil), e);
         else [[NSNotificationCenter defaultCenter] postNotificationName:NVPlaylistsChangedNotification object:nil];
         if (self.completion) self.completion(e == nil);
         sPrompt = nil;
@@ -39,10 +39,10 @@ static NVPlaylistPrompt *sPrompt;
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = @"Add to Playlist";
+    self.title = NSLocalizedString(@"Add to Playlist", nil);
     self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCancel target:self action:@selector(cancel)];
     [[NVClient shared] request:@"getPlaylists" params:@{} completion:^(NSDictionary *r, NSError *e) {
-        if (e) { NVAlertError(@"Couldn\u2019t load playlists", e); [self cancel]; return; }
+        if (e) { NVAlertError(NSLocalizedString(@"Couldn\u2019t load playlists", nil), e); [self cancel]; return; }
         self.playlists = NVArray(r[@"playlists"][@"playlist"]);
         self.loaded = YES;
         [self.tableView reloadData];
@@ -56,14 +56,14 @@ static NVPlaylistPrompt *sPrompt;
     UITableViewCell *cell = [tv dequeueReusableCellWithIdentifier:@"pl"];
     if (!cell) cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:@"pl"];
     if (ip.row == 0) {
-        cell.textLabel.text = @"New Playlist\u2026";
+        cell.textLabel.text = NSLocalizedString(@"New Playlist\u2026", nil);
         cell.textLabel.textColor = [UIColor colorWithRed:.10 green:.36 blue:.80 alpha:1];
         cell.detailTextLabel.text = nil;
     } else {
         NSDictionary *p = self.playlists[ip.row - 1];
         cell.textLabel.text = p[@"name"];
         cell.textLabel.textColor = [UIColor blackColor];
-        cell.detailTextLabel.text = [NSString stringWithFormat:@"%d songs", [p[@"songCount"] intValue]];
+        cell.detailTextLabel.text = NVCount([p[@"songCount"] intValue], @"%d song", @"%d songs");
     }
     return cell;
 }
@@ -76,7 +76,7 @@ static NVPlaylistPrompt *sPrompt;
     }
     NSString *pid = self.playlists[ip.row - 1][@"id"];
     [[NVClient shared] request:@"updatePlaylist" params:@{ @"playlistId": pid, @"songIdToAdd": ids } completion:^(NSDictionary *r, NSError *e) {
-        if (e) NVAlertError(@"Couldn\u2019t add songs", e);
+        if (e) NVAlertError(NSLocalizedString(@"Couldn\u2019t add songs", nil), e);
         else [[NSNotificationCenter defaultCenter] postNotificationName:NVPlaylistsChangedNotification object:nil];
     }];
     [self cancel];
@@ -90,10 +90,10 @@ static NVPlaylistPrompt *sPrompt;
     NVPlaylistPrompt *p = [[NVPlaylistPrompt alloc] init];
     p.songIDs = songIDs; p.completion = completion;
     sPrompt = p;
-    UIAlertView *av = [[UIAlertView alloc] initWithTitle:@"New Playlist" message:@"Enter a name for this playlist." delegate:p
-                                       cancelButtonTitle:@"Cancel" otherButtonTitles:@"Create", nil];
+    UIAlertView *av = [[UIAlertView alloc] initWithTitle:NSLocalizedString(@"New Playlist", nil) message:NSLocalizedString(@"Enter a name for this playlist.", nil) delegate:p
+                                       cancelButtonTitle:NSLocalizedString(@"Cancel", nil) otherButtonTitles:NSLocalizedString(@"Create", nil), nil];
     av.alertViewStyle = UIAlertViewStylePlainTextInput;
-    [av textFieldAtIndex:0].placeholder = @"Playlist name";
+    [av textFieldAtIndex:0].placeholder = NSLocalizedString(@"Playlist name", nil);
     [av textFieldAtIndex:0].autocapitalizationType = UITextAutocapitalizationTypeSentences;
     [av show];
 }
@@ -109,7 +109,7 @@ static NVPlaylistPrompt *sPrompt;
 
 + (void)removeIndex:(NSInteger)index fromPlaylistID:(NSString *)pid completion:(void (^)(BOOL))completion {
     [[NVClient shared] request:@"updatePlaylist" params:@{ @"playlistId": pid, @"songIndexToRemove": @(index) } completion:^(NSDictionary *r, NSError *e) {
-        if (e) NVAlertError(@"Couldn\u2019t remove song", e);
+        if (e) NVAlertError(NSLocalizedString(@"Couldn\u2019t remove song", nil), e);
         else [[NSNotificationCenter defaultCenter] postNotificationName:NVPlaylistsChangedNotification object:nil];
         if (completion) completion(e == nil);
     }];
@@ -117,7 +117,7 @@ static NVPlaylistPrompt *sPrompt;
 
 + (void)deletePlaylistID:(NSString *)pid completion:(void (^)(BOOL))completion {
     [[NVClient shared] request:@"deletePlaylist" params:@{ @"id": pid } completion:^(NSDictionary *r, NSError *e) {
-        if (e) NVAlertError(@"Couldn\u2019t delete playlist", e);
+        if (e) NVAlertError(NSLocalizedString(@"Couldn\u2019t delete playlist", nil), e);
         else [[NSNotificationCenter defaultCenter] postNotificationName:NVPlaylistsChangedNotification object:nil];
         if (completion) completion(e == nil);
     }];

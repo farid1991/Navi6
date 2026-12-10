@@ -8,8 +8,8 @@
 #import "NVPlaylists.h"
 #import "NVShare.h"
 
-static NSString * const kAddToPlaylist = @"Add to Playlist\u2026";
-static NSString * const kShare = @"Share\u2026";
+#define kAddToPlaylist NSLocalizedString(@"Add to Playlist\u2026", nil)
+#define kShare NSLocalizedString(@"Share\u2026", nil)
 
 @interface NVSongSheet : NSObject <UIActionSheetDelegate>
 @property (nonatomic, strong) NSDictionary *song;
@@ -20,11 +20,11 @@ static NVSongSheet *sCurrentSheet;
 - (void)actionSheet:(UIActionSheet *)sheet clickedButtonAtIndex:(NSInteger)i {
     if (i == sheet.cancelButtonIndex) return;
     NSString *t = [sheet buttonTitleAtIndex:i];
-    if ([t isEqualToString:@"Play Next"])             [[NVPlayer shared] addNext:self.song];
-    else if ([t isEqualToString:@"Add to Queue"])     [[NVPlayer shared] addToQueue:self.song];
-    else if ([t isEqualToString:@"Download"])         [[NVDownloadManager shared] enqueueSongs:@[self.song]];
-    else if ([t isEqualToString:@"Remove Download"])  [[NVDownloadManager shared] deleteSongID:self.song[@"id"]];
-    else if ([t isEqualToString:@"Favorite"] || [t isEqualToString:@"Unfavorite"]) [[NVFavorites shared] toggleSong:self.song];
+    if ([t isEqualToString:NSLocalizedString(@"Play Next", nil)])             [[NVPlayer shared] addNext:self.song];
+    else if ([t isEqualToString:NSLocalizedString(@"Add to Queue", nil)])     [[NVPlayer shared] addToQueue:self.song];
+    else if ([t isEqualToString:NSLocalizedString(@"Download", nil)])         [[NVDownloadManager shared] enqueueSongs:@[self.song]];
+    else if ([t isEqualToString:NSLocalizedString(@"Remove Download", nil)])  [[NVDownloadManager shared] deleteSongID:self.song[@"id"]];
+    else if ([t isEqualToString:NSLocalizedString(@"Favorite", nil)] || [t isEqualToString:NSLocalizedString(@"Unfavorite", nil)]) [[NVFavorites shared] toggleSong:self.song];
     else if ([t isEqualToString:kAddToPlaylist])      [NVPlaylists presentPickerForSongs:@[self.song[@"id"]]];
     else if ([t isEqualToString:kShare])              [NVShare shareItemID:self.song[@"id"] title:self.song[@"title"]];
 }
@@ -53,8 +53,8 @@ static NVSongSheet *sCurrentSheet;
         cell.textLabel.font = [UIFont boldSystemFontOfSize:16];
         cell.imageView.image = [NVTheme shuffleRowIcon];
     }
-    cell.textLabel.text = @"Shuffle";
-    cell.detailTextLabel.text = [NSString stringWithFormat:@"%d song%@", (int)n, n == 1 ? @"" : @"s"];
+    cell.textLabel.text = NSLocalizedString(@"Shuffle", nil);
+    cell.detailTextLabel.text = NVCount(n, @"%d song", @"%d songs");
     return cell;
 }
 
@@ -79,7 +79,7 @@ static NVSongSheet *sCurrentSheet;
         case NVItemArtist: {
             title = item[@"name"] ?: @"";
             NSInteger n = [item[@"albumCount"] integerValue];
-            detail = n ? [NSString stringWithFormat:@"%d album%@", (int)n, n == 1 ? @"" : @"s"] : nil;
+            detail = n ? NVCount(n, @"%d album", @"%d albums") : nil;
             if ([fav isArtistStarred:item[@"id"]]) detail = [(detail ?: @"") stringByAppendingString:@" \u2605"];
             break;
         }
@@ -94,14 +94,14 @@ static NVSongSheet *sCurrentSheet;
         case NVItemPlaylist: {
             title = item[@"name"] ?: @"";
             NSInteger n = [item[@"songCount"] integerValue];
-            detail = [NSString stringWithFormat:@"%d song%@", (int)n, n == 1 ? @"" : @"s"];
+            detail = NVCount(n, @"%d song", @"%d songs");
             break;
         }
         case NVItemGenre: {
             cover = NO;
             title = item[@"name"] ?: @"";
             NSInteger a = [item[@"albumCount"] integerValue], s = [item[@"songCount"] integerValue];
-            detail = [NSString stringWithFormat:@"%d album%@, %d song%@", (int)a, a == 1 ? @"" : @"s", (int)s, s == 1 ? @"" : @"s"];
+            detail = [NSString stringWithFormat:@"%@, %@", NVCount(a, @"%d album", @"%d albums"), NVCount(s, @"%d song", @"%d songs")];
             break;
         }
         case NVItemSong:
@@ -110,7 +110,7 @@ static NVSongSheet *sCurrentSheet;
             NSString *time = [NVTheme timeString:[item[@"duration"] doubleValue]];
             NSString *sid = item[@"id"];
             NSString *state = [[NVDownloadManager shared] isDownloaded:sid] ? @" \u00B7 Offline"
-                            : ([[NVDownloadManager shared] isPending:sid] ? @" \u00B7 Queued" : @"");
+                            : ([[NVDownloadManager shared] isPending:sid] ? NSLocalizedString(@" \u00B7 Queued", nil) : @"");
             if ([fav isStarred:sid]) state = [state stringByAppendingString:@" \u2605"];
             if (type == NVItemSongNumbered) {
                 cover = NO;
@@ -152,19 +152,19 @@ static NVSongSheet *sCurrentSheet;
     NVDownloadManager *dm = [NVDownloadManager shared];
     UIActionSheet *sheet = [[UIActionSheet alloc] initWithTitle:song[@"title"] delegate:h cancelButtonTitle:nil
                                          destructiveButtonTitle:nil otherButtonTitles:nil];
-    [sheet addButtonWithTitle:@"Play Next"];
-    [sheet addButtonWithTitle:@"Add to Queue"];
-    [sheet addButtonWithTitle:[[NVFavorites shared] isStarred:song[@"id"]] ? @"Unfavorite" : @"Favorite"];
+    [sheet addButtonWithTitle:NSLocalizedString(@"Play Next", nil)];
+    [sheet addButtonWithTitle:NSLocalizedString(@"Add to Queue", nil)];
+    [sheet addButtonWithTitle:[[NVFavorites shared] isStarred:song[@"id"]] ? NSLocalizedString(@"Unfavorite", nil) : NSLocalizedString(@"Favorite", nil)];
     if (!offline) {
         [sheet addButtonWithTitle:kAddToPlaylist];
         [sheet addButtonWithTitle:kShare];
     }
     if ([dm isDownloaded:song[@"id"]]) {
-        sheet.destructiveButtonIndex = [sheet addButtonWithTitle:@"Remove Download"];
+        sheet.destructiveButtonIndex = [sheet addButtonWithTitle:NSLocalizedString(@"Remove Download", nil)];
     } else if (![dm isPending:song[@"id"]] && !offline) {
-        [sheet addButtonWithTitle:@"Download"];
+        [sheet addButtonWithTitle:NSLocalizedString(@"Download", nil)];
     }
-    sheet.cancelButtonIndex = [sheet addButtonWithTitle:@"Cancel"];
+    sheet.cancelButtonIndex = [sheet addButtonWithTitle:NSLocalizedString(@"Cancel", nil)];
     [sheet showInView:[UIApplication sharedApplication].keyWindow];
 }
 

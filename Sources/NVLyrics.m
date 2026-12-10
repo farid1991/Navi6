@@ -17,7 +17,7 @@ typedef void (^NVLyricsDone)(NSArray *lines, NSArray *times);
         completion(cached[@"lines"], t.count ? t : nil, nil);
         return;
     }
-    if ([NVOffline shared].isOffline) { completion(nil, nil, @"Lyrics need a connection (none saved for this song yet)."); return; }
+    if ([NVOffline shared].isOffline) { completion(nil, nil, NSLocalizedString(@"Lyrics need a connection (none saved for this song yet).", nil)); return; }
     NSInteger src = [NVSettings shared].lyricsSource;
     NSArray *order = src == 0 ? @[@1, @2, @3] : @[@(src)];
     [self tryProviders:order index:0 song:song done:^(NSArray *lines, NSArray *times) {
@@ -25,7 +25,7 @@ typedef void (^NVLyricsDone)(NSArray *lines, NSArray *times);
             if (cacheKey) [NVCache store:@{ @"lines": lines, @"times": times ?: @[] } key:cacheKey];
             completion(lines, times, nil);
         } else {
-            completion(nil, nil, @"No lyrics found.");
+            completion(nil, nil, NSLocalizedString(@"No lyrics found.", nil));
         }
     }];
 }

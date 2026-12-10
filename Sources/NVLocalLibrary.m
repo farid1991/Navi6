@@ -23,7 +23,7 @@ static NSString *ArtistKey(NSDictionary *s) {
         if (!a) {
             a = [NSMutableDictionary dictionary];
             a[@"id"] = k;
-            a[@"name"] = NVS(s[@"album"]) ?: @"Unknown Album";
+            a[@"name"] = NVS(s[@"album"]) ?: NSLocalizedString(@"Unknown Album", nil);
             a[@"artistKey"] = ArtistKey(s);
             if (NVS(s[@"artist"])) a[@"artist"] = NVS(s[@"artist"]);
             if (NVS(s[@"coverArt"])) a[@"coverArt"] = NVS(s[@"coverArt"]);
@@ -49,7 +49,7 @@ static NSString *ArtistKey(NSDictionary *s) {
         if (!a) {
             a = [NSMutableDictionary dictionary];
             a[@"id"] = k;
-            a[@"name"] = NVS(s[@"artist"]) ?: @"Unknown Artist";
+            a[@"name"] = NVS(s[@"artist"]) ?: NSLocalizedString(@"Unknown Artist", nil);
             if (NVS(s[@"coverArt"])) a[@"coverArt"] = NVS(s[@"coverArt"]);
             by[k] = a; albumSets[k] = [NSMutableSet set];
         }

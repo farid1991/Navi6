@@ -11,7 +11,7 @@
 
 - (id)init {
     self = [super initWithStyle:UITableViewStylePlain];
-    if (self) { self.title = @"Downloads"; }
+    if (self) { self.title = NSLocalizedString(@"Downloads", nil); }
     return self;
 }
 
@@ -60,14 +60,14 @@
 }
 
 - (NSString *)tableView:(UITableView *)tv titleForHeaderInSection:(NSInteger)s {
-    return [self isPendingSection:s] ? @"Downloading" : nil;
+    return [self isPendingSection:s] ? NSLocalizedString(@"Downloading", nil) : nil;
 }
 
 - (NSString *)tableView:(UITableView *)tv titleForFooterInSection:(NSInteger)s {
     if ([self isPendingSection:s] || !_songs.count) return nil;
-    NSString *f = [NSString stringWithFormat:@"%d songs \u00B7 %@", (int)_songs.count, [NVTheme sizeString:[NVDownloadManager shared].totalBytes]];
+    NSString *f = [NSString stringWithFormat:NSLocalizedString(@"%d songs \u00B7 %@", nil), (int)_songs.count, [NVTheme sizeString:[NVDownloadManager shared].totalBytes]];
     NSString *err = [NVDownloadManager shared].lastError;
-    return err ? [f stringByAppendingFormat:@"\nLast error: %@", err] : f;
+    return err ? [f stringByAppendingFormat:NSLocalizedString(@"\nLast error: %@", nil), err] : f;
 }
 
 - (CGFloat)tableView:(UITableView *)tv heightForRowAtIndexPath:(NSIndexPath *)ip {
@@ -93,13 +93,13 @@
         NSDictionary *s = dm.pending[ip.row];
         BOOL active = [dm isActive:s[@"id"]];
         cell.textLabel.text = s[@"title"];
-        cell.detailTextLabel.text = active ? s[@"artist"] : [NSString stringWithFormat:@"%@ \u00B7 waiting", s[@"artist"] ?: @""];
+        cell.detailTextLabel.text = active ? s[@"artist"] : [NSString stringWithFormat:NSLocalizedString(@"%@ \u00B7 waiting", nil), s[@"artist"] ?: @""];
         UIProgressView *pv = (UIProgressView *)[cell viewWithTag:101];
         pv.hidden = !active;
         pv.progress = active ? [dm progressForSongID:s[@"id"]] : 0;
         return cell;
     }
-    if (!_songs.count) return [NVCells messageCellForTableView:tv text:@"No downloaded music yet.\nOpen an album and tap Download."];
+    if (!_songs.count) return [NVCells messageCellForTableView:tv text:NSLocalizedString(@"No downloaded music yet.\nOpen an album and tap Download.", nil)];
     if (ip.row == 0) return [NVCells shuffleCellForTableView:tv count:_songs.count];
     return [NVCells cellForTableView:tv item:_songs[ip.row - 1] type:NVItemSong];
 }

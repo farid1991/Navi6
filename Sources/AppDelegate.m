@@ -160,16 +160,16 @@ static BOOL NVStackHidesBar(UINavigationController *nav, UIViewController *top) 
     UIViewController *albums = (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad)
         ? (UIViewController *)[[NVAlbumGridViewController alloc] init]
         : [[NVBrowserViewController alloc] initRootKind:NVBrowseAlbums];
-    UINavigationController *settings = [self navWith:[[NVSettingsViewController alloc] init] title:@"Settings" icon:@"settings" tag:6];
+    UINavigationController *settings = [self navWith:[[NVSettingsViewController alloc] init] title:NSLocalizedString(@"Settings", nil) icon:@"settings" tag:6];
 
     NSArray *navs = @[
-        [self navWith:[[NVBrowserViewController alloc] initRootKind:NVBrowseSongs]     title:@"Songs"     icon:@"songs"     tag:0],
+        [self navWith:[[NVBrowserViewController alloc] initRootKind:NVBrowseSongs]     title:NSLocalizedString(@"Songs", nil)     icon:@"songs"     tag:0],
         [self navWith:albums                                                           title:@"Albums"    icon:@"albums"    tag:1],
-        [self navWith:[[NVBrowserViewController alloc] initRootKind:NVBrowseArtists]   title:@"Artists"   icon:@"artists"   tag:2],
-        [self navWith:[[NVFavoritesViewController alloc] init]                         title:@"Favorites" icon:@"favorites" tag:3],
+        [self navWith:[[NVBrowserViewController alloc] initRootKind:NVBrowseArtists]   title:NSLocalizedString(@"Artists", nil)   icon:@"artists"   tag:2],
+        [self navWith:[[NVFavoritesViewController alloc] init]                         title:NSLocalizedString(@"Favorites", nil) icon:@"favorites" tag:3],
         [self navWith:[[NVBrowserViewController alloc] initRootKind:NVBrowsePlaylists] title:@"Playlists" icon:@"playlists" tag:4],
-        [self navWith:[[NVBrowserViewController alloc] initRootKind:NVBrowseGenres]    title:@"Genres"    icon:@"genres"    tag:7],
-        [self navWith:[[NVDownloadsViewController alloc] init]                         title:@"Downloads" icon:@"downloads" tag:5],
+        [self navWith:[[NVBrowserViewController alloc] initRootKind:NVBrowseGenres]    title:NSLocalizedString(@"Genres", nil)    icon:@"genres"    tag:7],
+        [self navWith:[[NVDownloadsViewController alloc] init]                         title:NSLocalizedString(@"Downloads", nil) icon:@"downloads" tag:5],
         settings ];
 
     NSArray *saved = [[NSUserDefaults standardUserDefaults] arrayForKey:NVTabOrderKey];
@@ -202,7 +202,7 @@ static BOOL NVStackHidesBar(UINavigationController *nav, UIViewController *top) 
     NVLog(@"launched, configured=%d", (int)[NVSettings shared].isConfigured);
     if (crash) {
         [UIPasteboard generalPasteboard].string = crash;
-        [[[UIAlertView alloc] initWithTitle:@"Navi6 stopped unexpectedly last time"
+        [[[UIAlertView alloc] initWithTitle:NSLocalizedString(@"Navi6 stopped unexpectedly last time", nil)
                                     message:[crash substringFromIndex:crash.length > 900 ? crash.length - 900 : 0]
                                    delegate:nil cancelButtonTitle:@"OK" otherButtonTitles:nil] show];
     }

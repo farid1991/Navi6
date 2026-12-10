@@ -17,7 +17,7 @@
 
 - (id)init {
     self = [super initWithStyle:UITableViewStylePlain];
-    if (self) { self.title = @"Search"; }
+    if (self) { self.title = NSLocalizedString(@"Search", nil); }
     return self;
 }
 
@@ -26,7 +26,7 @@
     self.tableView.rowHeight = 52;
     self.bar = [[UISearchBar alloc] initWithFrame:CGRectMake(0, 0, 320, 44)];
     self.bar.delegate = self;
-    self.bar.placeholder = @"Artists, albums, songs";
+    self.bar.placeholder = NSLocalizedString(@"Artists, albums, songs", nil);
     self.bar.autocapitalizationType = UITextAutocapitalizationTypeNone;
     self.tableView.tableHeaderView = self.bar;
 }
@@ -42,23 +42,23 @@
     if (!q.length) return;
     if ([NVOffline shared].isOffline) {
         NSArray *songs = [NVLocalLibrary songsFiltered:q];
-        self.groups = songs.count ? @[@{ @"title": @"Downloaded Songs", @"items": songs, @"type": @(NVItemSong) }] : nil;
-        self.status = songs.count ? nil : @"No downloaded songs match.";
+        self.groups = songs.count ? @[@{ @"title": NSLocalizedString(@"Downloaded Songs", nil), @"items": songs, @"type": @(NVItemSong) }] : nil;
+        self.status = songs.count ? nil : NSLocalizedString(@"No downloaded songs match.", nil);
         [self.tableView reloadData];
         return;
     }
-    self.status = @"Searching\u2026"; self.groups = nil; [self.tableView reloadData];
+    self.status = NSLocalizedString(@"Searching\u2026", nil); self.groups = nil; [self.tableView reloadData];
     [[NVClient shared] request:@"search3" params:@{ @"query": q, @"artistCount": @10, @"albumCount": @20, @"songCount": @50 }
                     completion:^(NSDictionary *r, NSError *e) {
         if (e) { self.status = e.localizedDescription; self.groups = nil; [self.tableView reloadData]; return; }
         NSDictionary *res = r[@"searchResult3"];
         NSMutableArray *g = [NSMutableArray array];
         NSArray *a = NVArray(res[@"artist"]), *al = NVArray(res[@"album"]), *s = NVArray(res[@"song"]);
-        if (a.count)  [g addObject:@{ @"title": @"Artists", @"items": a,  @"type": @(NVItemArtist) }];
+        if (a.count)  [g addObject:@{ @"title": NSLocalizedString(@"Artists", nil), @"items": a,  @"type": @(NVItemArtist) }];
         if (al.count) [g addObject:@{ @"title": @"Albums",  @"items": al, @"type": @(NVItemAlbum) }];
-        if (s.count)  [g addObject:@{ @"title": @"Songs",   @"items": s,  @"type": @(NVItemSong) }];
+        if (s.count)  [g addObject:@{ @"title": NSLocalizedString(@"Songs", nil),   @"items": s,  @"type": @(NVItemSong) }];
         self.groups = g;
-        self.status = g.count ? nil : @"No results.";
+        self.status = g.count ? nil : NSLocalizedString(@"No results.", nil);
         [self.tableView reloadData];
     }];
 }

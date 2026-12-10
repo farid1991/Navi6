@@ -124,7 +124,7 @@ static NSString *NVSafeName(NSString *s) {
 
 - (void)enqueueSongs:(NSArray *)songs {
     if ([NVOffline shared].isOffline) {
-        self.lastError = @"You\u2019re offline.";
+        self.lastError = NSLocalizedString(@"You\u2019re offline.", nil);
         [self notifyChanged];
         return;
     }
@@ -200,7 +200,7 @@ static NSString *NVSafeName(NSString *s) {
 - (void)startSong:(NSDictionary *)song {
     NSURL *url = [[NVClient shared] streamURLForSong:song];
     if (!url) {
-        self.lastError = @"Server is not configured.";
+        self.lastError = NSLocalizedString(@"Server is not configured.", nil);
         [self.queue removeAllObjects];
         return;
     }
@@ -239,7 +239,7 @@ static NSString *NVSafeName(NSString *s) {
     NSString *mime = [[r MIMEType] lowercaseString] ?: @"";
     if (code >= 400 || [mime hasPrefix:@"text/"] || [mime rangeOfString:@"json"].location != NSNotFound
         || [mime rangeOfString:@"xml"].location != NSNotFound) {
-        [self failTask:t message:@"Server refused the download."];
+        [self failTask:t message:NSLocalizedString(@"Server refused the download.", nil)];
         return;
     }
     t.expected = [r expectedContentLength];
@@ -261,7 +261,7 @@ static NSString *NVSafeName(NSString *s) {
     NVDownloadTask *t = [self taskForConnection:c];
     if (!t) return;
     [t.handle closeFile]; t.handle = nil; t.connection = nil;
-    if (t.received == 0) { [self failTask:t message:@"Empty response."]; return; }
+    if (t.received == 0) { [self failTask:t message:NSLocalizedString(@"Empty response.", nil)]; return; }
     NSDictionary *song = t.song;
     NSString *file = [NSString stringWithFormat:@"%@.%@", NVSafeName(song[@"id"]), [[NVClient shared] fileExtensionForSong:song]];
     NSString *dst = [self pathForFile:file];

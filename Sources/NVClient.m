@@ -105,13 +105,13 @@ static NSError *NVError(NSString *msg) {
 - (void)performRequest:(NSString *)endpoint params:(NSDictionary *)params bypass:(BOOL)bypass
             completion:(void (^)(NSDictionary *, NSError *))completion {
     if (!bypass && [NVOffline shared].isOffline) {
-        dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, NVError(@"You\u2019re offline.")); });
+        dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, NVError(NSLocalizedString(@"You\u2019re offline.", nil))); });
         return;
     }
     NVLog(@"req %@", endpoint);
     NSURL *url = [self URLForEndpoint:endpoint params:params];
     if (!url) {
-        dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, NVError(@"Server is not configured.")); });
+        dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, NVError(NSLocalizedString(@"Server is not configured.", nil))); });
         return;
     }
     static NSOperationQueue *q; static dispatch_once_t once;
@@ -124,10 +124,10 @@ static NSError *NVError(NSString *msg) {
             id json = data.length ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
             NSDictionary *sr = [json isKindOfClass:[NSDictionary class]] ? json[@"subsonic-response"] : nil;
             if (![sr isKindOfClass:[NSDictionary class]]) {
-                outErr = NVError(code >= 400 ? [NSString stringWithFormat:@"HTTP %d", (int)code] : @"Not a Subsonic/Navidrome server.");
+                outErr = NVError(code >= 400 ? [NSString stringWithFormat:@"HTTP %d", (int)code] : NSLocalizedString(@"Not a Subsonic/Navidrome server.", nil));
             } else if (![sr[@"status"] isEqual:@"ok"]) {
                 NSString *m = sr[@"error"][@"message"];
-                outErr = NVError(m ?: @"Server error.");
+                outErr = NVError(m ?: NSLocalizedString(@"Server error.", nil));
             } else {
                 root = sr;
             }

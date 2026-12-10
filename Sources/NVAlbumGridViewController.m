@@ -122,22 +122,22 @@
 - (void)loadFromOffset:(NSInteger)offset {
     if ([NVOffline shared].isOffline) {
         self.albums = [[NVLocalLibrary albums] mutableCopy];
-        self.statusLabel.text = @"No downloaded albums.";
+        self.statusLabel.text = NSLocalizedString(@"No downloaded albums.", nil);
         self.statusLabel.hidden = self.albums.count > 0;
         [self.collectionView reloadData];
         self.loading = NO;
         return;
     }
-    if (![NVSettings shared].isConfigured) { self.statusLabel.text = @"Set up your server:\nMore \u203A Settings"; self.statusLabel.hidden = NO; return; }
+    if (![NVSettings shared].isConfigured) { self.statusLabel.text = NSLocalizedString(@"Set up your server:\nMore \u203A Settings", nil); self.statusLabel.hidden = NO; return; }
     self.loading = YES;
-    if (!offset) { self.statusLabel.text = @"Loading\u2026"; self.statusLabel.hidden = NO; }
+    if (!offset) { self.statusLabel.text = NSLocalizedString(@"Loading\u2026", nil); self.statusLabel.hidden = NO; }
     [[NVClient shared] request:@"getAlbumList2" params:@{ @"type": @"alphabeticalByArtist", @"size": @500, @"offset": @(offset) }
                     completion:^(NSDictionary *r, NSError *e) {
-        if (e) { self.loading = NO; self.statusLabel.text = [e.localizedDescription stringByAppendingString:@"\nOpen another tab and come back to retry."]; return; }
+        if (e) { self.loading = NO; self.statusLabel.text = [e.localizedDescription stringByAppendingString:NSLocalizedString(@"\nOpen another tab and come back to retry.", nil)]; return; }
         NSArray *list = NVArray(r[@"albumList2"][@"album"]);
         [self.albums addObjectsFromArray:list];
         self.statusLabel.hidden = self.albums.count > 0;
-        if (!self.albums.count) self.statusLabel.text = @"No albums.";
+        if (!self.albums.count) self.statusLabel.text = NSLocalizedString(@"No albums.", nil);
         [self.collectionView reloadData];
         if (list.count >= 500 && self.albums.count < 3000) [self loadFromOffset:self.albums.count];
         else self.loading = NO;

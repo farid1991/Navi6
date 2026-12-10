@@ -269,7 +269,7 @@ typedef NS_ENUM(NSInteger, NVNPMode) { NVNPModeArt, NVNPModeTracks, NVNPModeLyri
 
 - (id)init {
     self = [super initWithNibName:nil bundle:nil];
-    if (self) { self.hidesBottomBarWhenPushed = YES; self.wantsFullScreenLayout = YES; self.title = @"Now Playing"; }
+    if (self) { self.hidesBottomBarWhenPushed = YES; self.wantsFullScreenLayout = YES; self.title = NSLocalizedString(@"Now Playing", nil); }
     return self;
 }
 
@@ -365,7 +365,7 @@ typedef NS_ENUM(NSInteger, NVNPMode) { NVNPModeArt, NVNPModeTracks, NVNPModeLyri
     self.flipButton = [[NVFlipButton alloc] initWithTarget:self action:@selector(toggleTracks)];
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithCustomView:self.flipButton];
     if (self.presentedModally) {
-        self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"Done" style:UIBarButtonItemStyleBordered target:self action:@selector(closeModal)];
+        self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:NSLocalizedString(@"Done", nil) style:UIBarButtonItemStyleBordered target:self action:@selector(closeModal)];
     }
     [self reloadTrack];
 }
@@ -446,10 +446,10 @@ typedef NS_ENUM(NSInteger, NVNPMode) { NVNPModeArt, NVNPModeTracks, NVNPModeLyri
 - (void)reloadTrack {
     NVPlayer *p = [NVPlayer shared];
     NSDictionary *s = p.currentSong;
-    self.titleLabel.text  = s[@"title"] ?: @"Not Playing";
+    self.titleLabel.text  = s[@"title"] ?: NSLocalizedString(@"Not Playing", nil);
     self.artistLabel.text = s[@"artist"];
     self.albumLabel.text  = s[@"album"];
-    self.navigationItem.title = p.queue.count ? [NSString stringWithFormat:@"%d of %d", (int)p.index + 1, (int)p.queue.count] : @"Now Playing";
+    self.navigationItem.title = p.queue.count ? [NSString stringWithFormat:NSLocalizedString(@"%d of %d", nil), (int)p.index + 1, (int)p.queue.count] : NSLocalizedString(@"Now Playing", nil);
     NSString *sid = s[@"id"];
     if (![sid isEqual:self.shownSongID] || !self.artView.image) {
         BOOL songChanged = ![sid isEqual:self.shownSongID];
@@ -521,17 +521,17 @@ typedef NS_ENUM(NSInteger, NVNPMode) { NVNPModeArt, NVNPModeTracks, NVNPModeLyri
 
 - (void)loadLyrics {
     NSDictionary *s = [NVPlayer shared].currentSong;
-    if (!s) { [self.lyricsView showMessage:@"Nothing is playing."]; return; }
+    if (!s) { [self.lyricsView showMessage:NSLocalizedString(@"Nothing is playing.", nil)]; return; }
     NSString *sid = s[@"id"];
     if ([sid isEqualToString:self.lyricsSongID]) return;
     self.lyricsSongID = sid;
-    [self.lyricsView showMessage:@"Loading lyrics\u2026"];
+    [self.lyricsView showMessage:NSLocalizedString(@"Loading lyrics\u2026", nil)];
     [NVLyrics fetchForSong:s completion:^(NSArray *lines, NSArray *times, NSString *err) {
         if (![self.lyricsSongID isEqualToString:sid]) return;
         if (lines.count) {
             [self.lyricsView setLines:lines times:times];
         } else {
-            [self.lyricsView showMessage:err ?: @"No lyrics found."];
+            [self.lyricsView showMessage:err ?: NSLocalizedString(@"No lyrics found.", nil)];
             self.lyricsSongID = nil;
         }
     }];
@@ -547,9 +547,9 @@ typedef NS_ENUM(NSInteger, NVNPMode) { NVNPModeArt, NVNPModeTracks, NVNPModeLyri
     self.sheetSong = s;
     NSString *head = [s[@"artist"] length] ? [NSString stringWithFormat:@"%@ \u2014 %@", s[@"title"] ?: @"", s[@"artist"]] : (s[@"title"] ?: @"");
     UIActionSheet *sheet = [[UIActionSheet alloc] initWithTitle:head delegate:self cancelButtonTitle:nil destructiveButtonTitle:nil otherButtonTitles:nil];
-    if (hasAlbum) [sheet addButtonWithTitle:@"Go to Album"];
-    if (hasArtist) [sheet addButtonWithTitle:@"Go to Artist"];
-    sheet.cancelButtonIndex = [sheet addButtonWithTitle:@"Cancel"];
+    if (hasAlbum) [sheet addButtonWithTitle:NSLocalizedString(@"Go to Album", nil)];
+    if (hasArtist) [sheet addButtonWithTitle:NSLocalizedString(@"Go to Artist", nil)];
+    sheet.cancelButtonIndex = [sheet addButtonWithTitle:NSLocalizedString(@"Cancel", nil)];
     [sheet showInView:self.view];
 }
 
@@ -558,12 +558,12 @@ typedef NS_ENUM(NSInteger, NVNPMode) { NVNPModeArt, NVNPModeTracks, NVNPModeLyri
     NSString *t = [sheet buttonTitleAtIndex:i];
     NSDictionary *s = self.sheetSong;
     NVBrowserViewController *vc = nil;
-    if ([t isEqualToString:@"Go to Album"]) {
+    if ([t isEqualToString:NSLocalizedString(@"Go to Album", nil)]) {
         vc = [[NVBrowserViewController alloc] initWithKind:NVBrowseAlbumSongs itemID:[s[@"albumId"] description]
                                                      title:[s[@"album"] description] ?: @"Album" coverArt:s[@"coverArt"]];
-    } else if ([t isEqualToString:@"Go to Artist"]) {
+    } else if ([t isEqualToString:NSLocalizedString(@"Go to Artist", nil)]) {
         vc = [[NVBrowserViewController alloc] initWithKind:NVBrowseArtistAlbums itemID:[s[@"artistId"] description]
-                                                     title:[s[@"artist"] description] ?: @"Artist" coverArt:nil];
+                                                     title:[s[@"artist"] description] ?: NSLocalizedString(@"Artist", nil) coverArt:nil];
     }
     if (vc) [self.navigationController pushViewController:vc animated:YES];
 }
@@ -620,7 +620,7 @@ typedef NS_ENUM(NSInteger, NVNPMode) { NVNPModeArt, NVNPModeTracks, NVNPModeLyri
 - (void)tableView:(UITableView *)tv moveRowAtIndexPath:(NSIndexPath *)from toIndexPath:(NSIndexPath *)to {
     NVPlayer *p = [NVPlayer shared];
     [p moveQueueIndex:from.row toIndex:to.row];
-    self.navigationItem.title = [NSString stringWithFormat:@"%d of %d", (int)p.index + 1, (int)p.queue.count];
+    self.navigationItem.title = [NSString stringWithFormat:NSLocalizedString(@"%d of %d", nil), (int)p.index + 1, (int)p.queue.count];
     [NSObject cancelPreviousPerformRequestsWithTarget:self.tracks selector:@selector(reloadData) object:nil];
     [self.tracks performSelector:@selector(reloadData) withObject:nil afterDelay:0.45];
 }

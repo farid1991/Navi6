@@ -71,10 +71,10 @@ static void NVReachabilityCallback(SCNetworkReachabilityRef target, SCNetworkRea
 - (void)showOfflineAlert {
     NVLog(@"offline alert");
     BOOL manual = self.manualOffline;
-    NSString *msg = manual ? @"Offline mode is on. Only downloaded music is shown and nothing is loaded from the server."
-                           : @"There is no network connection. Only downloaded music is shown.";
-    UIAlertView *av = [[UIAlertView alloc] initWithTitle:@"You\u2019re Offline" message:msg delegate:self
-                                       cancelButtonTitle:@"OK" otherButtonTitles:(manual ? @"Go Online" : nil), nil];
+    NSString *msg = manual ? NSLocalizedString(@"Offline mode is on. Only downloaded music is shown and nothing is loaded from the server.", nil)
+                           : NSLocalizedString(@"There is no network connection. Only downloaded music is shown.", nil);
+    UIAlertView *av = [[UIAlertView alloc] initWithTitle:NSLocalizedString(@"You\u2019re Offline", nil) message:msg delegate:self
+                                       cancelButtonTitle:@"OK" otherButtonTitles:(manual ? NSLocalizedString(@"Go Online", nil) : nil), nil];
     [av show];
 }
 
