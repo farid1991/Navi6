@@ -1,0 +1,9 @@
+Package: uwu.boykisserdev.navi6
+Name: Navi6
+Version: 1.3.1
+Architecture: iphoneos-arm
+Description: Native Navidrome / Subsonic client for iOS 6
+Maintainer: farid1991
+Author: boykisserdev
+Section: Multimedia
+Depends: firmware (>= 6.0)
