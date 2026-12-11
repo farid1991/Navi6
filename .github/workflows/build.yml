@@ -72,6 +72,9 @@ jobs:
 
           mkdir -p "$THEOS/sdks"
 
+          # Remove temporary installer marker.
+          rm -f "$THEOS/sdks/.skip-sdk-install"
+
           if [ -n "$SDK_URL" ]; then
             echo "Installing SDK from custom URL..."
 
