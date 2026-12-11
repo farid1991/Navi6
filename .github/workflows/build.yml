@@ -1,0 +1,192 @@
+
+name: Build DEB and IPA
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  SDKVER: ${{ vars.SDKVER || '6.1' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Theos
+        run: |
+          set -e
+
+          sudo apt-get update
+
+          echo "=== Ubuntu version ==="
+          cat /etc/os-release
+
+          echo "=== Detecting libxml2 package ==="
+
+          if apt-cache show libxml2 >/dev/null 2>&1; then
+            XML_PACKAGE=libxml2
+          elif apt-cache show libxml2-16 >/dev/null 2>&1; then
+            XML_PACKAGE=libxml2-16
+          else
+            echo "::error::No compatible libxml2 package found"
+            apt-cache policy libxml2 libxml2-16
+            exit 1
+          fi
+
+          echo "Using package: $XML_PACKAGE"
+
+          # Download the official Theos installer.
+          curl -fsSL \
+            https://raw.githubusercontent.com/theos/theos/master/bin/install-theos \
+            -o /tmp/install-theos
+
+          # Adapt the hardcoded package name to the runner.
+          sed -i \
+            "s/zip git libxml2/zip git ${XML_PACKAGE}/" \
+            /tmp/install-theos
+
+          # Configure Theos.
+          export THEOS="$HOME/theos"
+          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
+
+          # CI=1 selects the smaller non-Swift toolchain.
+          CI=1 bash /tmp/install-theos
+
+          test -x "$THEOS/toolchain/linux/iphone/bin/clang"
+
+      - name: Add iOS SDK
+        env:
+          SDK_URL: ${{ vars.IOS_SDK_URL }}
+        run: |
+          set -e
+
+          mkdir -p "$THEOS/sdks"
+
+          if [ -n "$SDK_URL" ]; then
+            echo "Installing SDK from custom URL..."
+
+            mkdir -p /tmp/sdkdl
+            curl -fsSL "$SDK_URL" -o /tmp/sdkdl/sdk.archive
+
+            case "$SDK_URL" in
+              *.zip)
+                unzip -q /tmp/sdkdl/sdk.archive -d /tmp/sdkdl
+                ;;
+              *)
+                tar -xf /tmp/sdkdl/sdk.archive -C /tmp/sdkdl
+                ;;
+            esac
+
+            SDK_PATH="$(find /tmp/sdkdl -type d \
+              -name "iPhoneOS${SDKVER}.sdk" -print -quit)"
+
+            test -n "$SDK_PATH" || {
+              echo "::error::iPhoneOS${SDKVER}.sdk not found in archive"
+              exit 1
+            }
+
+            rm -rf "$THEOS/sdks/iPhoneOS${SDKVER}.sdk"
+            cp -a "$SDK_PATH" "$THEOS/sdks/"
+
+          else
+            echo "Installing SDK from EachAndOther/Legacy-iOS-SDKs..."
+
+            git clone \
+              --depth=1 \
+              --filter=blob:none \
+              --sparse \
+              https://github.com/EachAndOther/Legacy-iOS-SDKs.git \
+              /tmp/legacy-ios-sdks
+
+            cd /tmp/legacy-ios-sdks
+
+            git sparse-checkout set "iPhoneOS${SDKVER}.sdk"
+
+            if [ ! -d "iPhoneOS${SDKVER}.sdk" ]; then
+              echo "::error::iPhoneOS${SDKVER}.sdk not found"
+              exit 1
+            fi
+
+            rm -rf "$THEOS/sdks/iPhoneOS${SDKVER}.sdk"
+
+            cp -a \
+              "iPhoneOS${SDKVER}.sdk" \
+              "$THEOS/sdks/"
+          fi
+
+          echo "=== Installed SDK ==="
+          ls -la "$THEOS/sdks"
+
+          test -d "$THEOS/sdks/iPhoneOS${SDKVER}.sdk"
+
+      - name: Read version
+        id: ver
+        run: |
+          VERSION="$(awk '/^Version:/ {print $2}' control)"
+          test -n "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Check tag matches control version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+
+          if [ "$TAG" != "${{ steps.ver.outputs.version }}" ]; then
+            echo "::error::Tag version does not match control Version"
+            exit 1
+          fi
+
+      - name: Build DEB
+        run: |
+          make package FINALPACKAGE=1 SDKVER="$SDKVER"
+
+      - name: Build IPA
+        run: |
+          set -e
+
+          APP="$(find .theos -type d -name 'Navi6.app' -print -quit)"
+
+          test -n "$APP" || {
+            echo "::error::Navi6.app not found in .theos"
+            exit 1
+          }
+
+          rm -rf ipa
+          mkdir -p ipa/Payload packages
+
+          cp -R "$APP" ipa/Payload/
+
+          (
+            cd ipa
+            zip -qry "../packages/Navi6_${{ steps.ver.outputs.version }}.ipa" Payload
+          )
+
+          ls -lh packages
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Navi6-${{ steps.ver.outputs.version }}
+          path: |
+            packages/*.deb
+            packages/*.ipa
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            packages/*.deb
+            packages/*.ipa
+          generate_release_notes: true
